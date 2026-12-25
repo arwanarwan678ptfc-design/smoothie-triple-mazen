@@ -241,7 +241,7 @@ let types=Object.keys(cart).length;
 message+=`\n${english?"Different items: ":"عدد الأصناف: "}${types}`;
 message+=`\n${english?"Total cups: ":"إجمالي الكمية: "}${quantity}`;
 message+=`\n${english?"Grand Total: ":"الإجمالي النهائي: "}${total} EGP`;
-
+message += `\n\n${english ? "Name: " : "الاسم: "}\n${english ? "Address / Location: " : "العنوان / المكان: "}`;
 window.open(
 "https://wa.me/201550139727?text="+encodeURIComponent(message),
 "_blank"
