@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMOOTHIE TRIPLE M</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#170d29;color:white}
+header{background:#211337;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:20px;font-weight:bold;color:#d1aaff}
+button{border:0;cursor:pointer}
+.lang{background:#7542aa;color:white;padding:10px 16px;border-radius:20px}
+.hero{text-align:center;padding:85px 15px;background:radial-gradient(circle,#593080,#170d29 75%)}
+.hero .emoji{font-size:75px}
+.hero h1{font-size:clamp(30px,7vw,55px);color:#d5b2ff;margin:20px 0}
+.hero p{line-height:2;color:#e6d9f5}
+.btn{display:inline-block;margin-top:25px;padding:14px 30px;background:linear-gradient(45deg,#713bb2,#b47aff);border-radius:30px;color:white;text-decoration:none;font-weight:bold}
+.title{text-align:center;color:#d1aaff;font-size:30px;margin:45px 0 30px}
+.products{padding:0 6%;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.card{background:#28183e;border:1px solid #65418b;border-radius:20px;text-align:center;padding:25px 15px;transition:.3s}
+.card:hover{transform:translateY(-7px);box-shadow:0 10px 30px #a66cff33}
+.icon{font-size:65px;margin-bottom:15px}
+.card h3{margin:10px}
+.price{color:#d1aaff;font-size:23px;font-weight:bold;margin:15px}
+.add{background:#824bc0;color:white;padding:12px;border-radius:25px;width:100%;font-size:16px}
+.cart{margin:45px 6%;padding:25px;background:#28183e;border:1px solid #65418b;border-radius:20px}
+.cart h2{color:#d1aaff;margin-bottom:20px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid #60457b}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{background:#824bc0;color:white;border-radius:9px;padding:8px 13px;font-size:17px}
+.summary{margin-top:20px;line-height:2.5;color:#e3d0ff;border-top:1px solid #65418b;padding-top:15px}
+.total{font-size:24px;font-weight:bold;color:#d1aaff;margin:15px 0}
+.whatsapp{background:#20c66a;color:white;padding:16px;border-radius:12px;width:100%;font-size:18px;font-weight:bold;margin-top:15px}
+.about{text-align:center;padding:50px 20px;background:#211337;line-height:2;margin-top:50px}
+.about h2{color:#c69aff;margin-bottom:15px}
+footer{text-align:center;padding:30px;color:#b9a8ca;line-height:2}
+footer strong{color:#d1aaff}
+@media(max-width:450px){
+header{padding:15px}
+.logo{font-size:15px}
+.cart{margin:35px 4%;padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">💜 TRIPLE M</div>
+<button class="lang" id="langBtn" onclick="changeLang()">English 🇬🇧</button>
+</header>
+
+<section class="hero">
+<div class="emoji">🥤🍓</div>
+<h1>SMOOTHIE TRIPLE M</h1>
+<p id="description">
+ثلاثي المذاق.. متعة في كل رشفة
+<br>طعم مختلف يستاهل التجربة!
+</p>
+<a href="#menu" class="btn" id="explore">اكتشف المنيو</a>
+</section>
+
+<h2 class="title" id="menuTitle">🍹 قائمة المشروبات</h2>
+<section class="products" id="menu"></section>
+
+<section class="cart">
+<h2 id="cartTitle">🛒 سلة الطلبات</h2>
+
+<div id="cartItems"></div>
+
+<div class="summary">
+<div id="types">عدد الأصناف: 0</div>
+<div id="quantity">إجمالي الكمية: 0</div>
+<div class="total" id="total">الإجمالي النهائي: 0 ج.م</div>
+</div>
+
+<button class="whatsapp" id="checkout" onclick="sendOrder()">
+اطلب الآن عبر WhatsApp 📱
+</button>
+</section>
+
+<section class="about">
+<h2 id="aboutTitle">💜 عن TRIPLE M</h2>
+<p id="aboutText">
+ثلاثي المذاق.. متعة في كل رشفة.
+<br>نقدم لك تجربة سموذي مميزة بطعم لا يُنسى.
+</p>
+</section>
+
+<footer>
+<div>© 2026 SMOOTHIE TRIPLE M</div>
+<div><strong>OWNER / MAZEN 👑</strong></div>
+<div>WhatsApp: 01550139727</div>
+</footer>
+
+<script>
+let english=false;
+
+const products=[
+{name:"سموذي توت",en:"Berry Smoothie",price:30,icon:"🫐"},
+{name:"سموذي مانجو",en:"Mango Smoothie",price:30,icon:"🥭"},
+{name:"سموذي بطيخ",en:"Watermelon Smoothie",price:30,icon:"🍉"},
+{name:"ليمون نعناع",en:"Lemon Mint",price:30,icon:"🍋"},
+{name:"بستاشيو",en:"Pistachio",price:45,icon:"💚"}
+];
+
+let cart={};
+
+function renderProducts(){
+let menu=document.getElementById("menu");
+menu.innerHTML="";
+
+products.forEach((p,i)=>{
+menu.innerHTML+=`
+<div class="card">
+<div class="icon">${p.icon}</div>
+<h3>${english?p.en:p.name}</h3>
+<div class="price">${p.price} ${english?"EGP":"ج.م"}</div>
+<button class="add" onclick="addToCart(${i})">
+${english?"Add to Cart +":"أضف إلى السلة +"}
+</button>
+</div>`;
+});
+}
+
+function addToCart(i){
+cart[i]=(cart[i]||0)+1;
+renderCart();
+}
+
+function changeQty(i,n){
+cart[i]=(cart[i]||0)+n;
+if(cart[i]<=0)delete cart[i];
+renderCart();
+}
+
+function renderCart(){
+let box=document.getElementById("cartItems");
+box.innerHTML="";
+
+let total=0,quantity=0,types=0;
+
+products.forEach((p,i)=>{
+if(cart[i]>0){
+types++;
+quantity+=cart[i];
+total+=p.price*cart[i];
+
+box.innerHTML+=`
+<div class="cart-item">
+<div>
+<strong>${p.icon} ${english?p.en:p.name}</strong>
+<br>
+${p.price} × ${cart[i]} = ${p.price*cart[i]} ${english?"EGP":"ج.م"}
+</div>
+
+<div class="qty">
+<button onclick="changeQty(${i},-1)">−</button>
+<strong>${cart[i]}</strong>
+<button onclick="changeQty(${i},1)">+</button>
+</div>
+</div>`;
+}
+});
+
+if(quantity===0){
+box.innerHTML=english?"Your cart is empty":"السلة فارغة حالياً";
+}
+
+document.getElementById("types").innerText=
+(english?"Different items: ":"عدد الأصناف: ")+types;
+
+document.getElementById("quantity").innerText=
+(english?"Total cups: ":"إجمالي الكمية: ")+quantity;
+
+document.getElementById("total").innerText=
+(english?"Grand Total: ":"الإجمالي النهائي: ")+total+
+(english?" EGP":" ج.م");
+}
+
+function changeLang(){
+english=!english;
+
+document.documentElement.lang=english?"en":"ar";
+document.documentElement.dir=english?"ltr":"rtl";
+
+document.getElementById("langBtn").innerText=
+english?"العربية 🇪🇬":"English 🇬🇧";
+
+document.getElementById("description").innerHTML=english?
+"Three M's, One Amazing Taste.<br>Discover your favorite smoothie!":
+"ثلاثي المذاق.. متعة في كل رشفة<br>طعم مختلف يستاهل التجربة!";
+
+document.getElementById("explore").innerText=
+english?"Explore Menu":"اكتشف المنيو";
+
+document.getElementById("menuTitle").innerText=
+english?"🍹 Our Menu":"🍹 قائمة المشروبات";
+
+document.getElementById("cartTitle").innerText=
+english?"🛒 Shopping Cart":"🛒 سلة الطلبات";
+
+document.getElementById("checkout").innerText=
+english?"Order via WhatsApp 📱":"اطلب الآن عبر WhatsApp 📱";
+
+document.getElementById("aboutTitle").innerText=
+english?"💜 About TRIPLE M":"💜 عن TRIPLE M";
+
+document.getElementById("aboutText").innerHTML=english?
+"Three M's, One Amazing Taste.<br>Enjoy a unique smoothie experience.":
+"ثلاثي المذاق.. متعة في كل رشفة.<br>نقدم لك تجربة سموذي مميزة بطعم لا يُنسى.";
+
+renderProducts();
+renderCart();
+}
+
+function sendOrder(){
+let total=0,quantity=0;
+let message=english?
+"Hello SMOOTHIE TRIPLE M! My order:\n":
+"أهلاً SMOOTHIE TRIPLE M! تفاصيل طلبي:\n";
+
+products.forEach((p,i)=>{
+if(cart[i]>0){
+total+=p.price*cart[i];
+quantity+=cart[i];
+
+message+=`- ${english?p.en:p.name} × ${cart[i]} = ${p.price*cart[i]} EGP\n`;
+}
+});
+
+if(quantity===0){
+alert(english?"Your cart is empty!":"السلة فارغة! أضف منتجات أولاً.");
+return;
+}
+
+let types=Object.keys(cart).length;
+
+message+=`\n${english?"Different items: ":"عدد الأصناف: "}${types}`;
+message+=`\n${english?"Total cups: ":"إجمالي الكمية: "}${quantity}`;
+message+=`\n${english?"Grand Total: ":"الإجمالي النهائي: "}${total} EGP`;
+
+window.open(
+"https://wa.me/201550139727?text="+encodeURIComponent(message),
+"_blank"
+);
+}
+
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>
